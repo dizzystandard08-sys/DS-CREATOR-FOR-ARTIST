@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b12">
+<title>Dizzy Standard Creator Studio</title>
+
+<style>
+:root{
+  --bg:#090b12;
+  --card:#151b29;
+  --input:#0c111c;
+  --gold:#f5c451;
+  --text:#f5f6fa;
+  --muted:#a0a9bc;
+  --green:#38db92;
+  --red:#ff626b;
+  --border:#273147;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:18px;
+  border-bottom:1px solid var(--border);
+}
+
+.logo{
+  font-size:18px;
+  font-weight:bold;
+  letter-spacing:2px;
+}
+
+.gold{color:var(--gold)}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+
+main{
+  max-width:900px;
+  margin:auto;
+  padding:16px;
+}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:22px;
+  margin:16px 0;
+}
+
+.auth-card{
+  max-width:480px;
+  margin:25px auto;
+}
+
+h1,h2,h3{margin-top:0}
+
+button{
+  border:0;
+  border-radius:12px;
+  padding:13px 17px;
+  background:var(--gold);
+  color:#090b12;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button.secondary{
+  background:#263147;
+  color:white;
+}
+
+button:disabled{
+  opacity:.5;
+}
+
+input,textarea,select{
+  width:100%;
+  padding:13px;
+  margin-top:7px;
+  background:var(--input);
+  color:white;
+  border:1px solid #39445c;
+  border-radius:10px;
+  font-size:15px;
+}
+
+label{
+  display:block;
+  margin:15px 0;
+  color:var(--muted);
+  font-size:14px;
+}
+
+textarea{resize:vertical}
+
+.row{
+  display:flex;
+  gap:10px;
+}
+
+.row>*{flex:1}
+
+.tabs{
+  display:flex;
+  gap:8px;
+  overflow:auto;
+  margin:15px 0;
+}
+
+.tabs button{
+  white-space:nowrap;
+}
+
+.active{
+  outline:2px solid var(--gold);
+}
+
+.link{
+  background:none;
+  color:var(--gold);
+  padding:8px 0;
+}
+
+#message{
+  display:none;
+  margin:15px 0;
+  padding:13px;
+  border-radius:10px;
+  background:#263147;
+  white-space:pre-wrap;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(
+    auto-fit,minmax(140px,1fr)
+  );
+  gap:12px;
+}
+
+.stat{
+  padding:18px;
+  background:var(--input);
+  border:1px solid var(--border);
+  border-radius:15px;
+}
+
+.stat b{
+  display:block;
+  font-size:28px;
+  margin-top:8px;
+}
+
+.badge{
+  display:inline-block;
+  padding:8px 14px;
+  border:1px solid var(--gold);
+  color:var(--gold);
+  border-radius:25px;
+}
+
+progress{
+  width:100%;
+  accent-color:var(--gold);
+}
+
+canvas{
+  width:100%;
+  height:220px;
+}
+
+#songCardCanvas{
+  height:auto;
+  display:block;
+  border-radius:15px;
+  margin:15px 0;
+  }
+
+.release{
+  padding:14px 0;
+  border-bottom:1px solid var(--border);
+}
+
+small{color:var(--muted)}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">
+    DIZZY <span class="gold">STANDARD</span>
+    <small style="display:block">CREATOR STUDIO</small>
+  </div>
+
+  <button id="logout" class="secondary hidden">
+    Sign out
+  </button>
+</header>
+
+<main>
+
+<div id="message" role="status"></div>
+
+<!-- IMMEDIATE LOGIN / CREATE ACCOUNT -->
+
+<section id="authPage" class="card auth-card">
+
+  <h1>Creator Studio</h1>
+
+  <p class="muted">Create. Release. Grow.</p>
+
+  <div class="row">
+    <button id="loginTab" type="button">
+      Login
+    </button>
+
+    <button id="signupTab" class="secondary" type="button">
+      Create account
+    </button>
+  </div>
+
+  <p id="sessionNotice" class="muted"></p>
+
+  <!-- LOGIN -->
+
+  <form id="loginForm">
+
+    <h3>Welcome back</h3>
+
+    <label>Email
+      <input type="email" id="loginEmail"
+      autocomplete="email" required>
+    </label>
+
+    <label>Password
+      <input type="password" id="loginPassword"
+      autocomplete="current-password" required>
+    </label>
+
+    <button type="submit">Login</button>
+
+    <button type="button" id="forgotTab" class="link">
+      Forgot password?
+    </button>
+
+  </form>
+
+  <!-- CREATE ACCOUNT -->
+
+  <form id="signupForm" class="hidden">
+
+    <h3>Create your account</h3>
+
+    <label>Full name
+      <input id="signupName"
+      autocomplete="name" required>
+    </label>
+
+    <label>Email
+      <input type="email" id="signupEmail"
+      autocomplete="email" required>
+    </label>
+
+    <label>Password
+      <input type="password" id="signupPassword"
+      autocomplete="new-password"
+      minlength="8" required>
+    </label>
+
+    <button type="submit">
+      Create account
+    </button>
+
+    <p class="muted">
+      Already have a listener account?
+      Use Login with your existing email and password.
+    </p>
+
+  </form>
+
+  <!-- SIGNUP OTP -->
+
+  <form id="signupOtpForm" class="hidden">
+
+    <h3>Verify your email</h3>
+
+    <label>6-digit email code
+      <input id="signupCode"
+      inputmode="numeric"
+      pattern="[0-9]{6}"
+      maxlength="6" required>
+    </label>
+
+    <button type="submit">Verify account</button>
+
+    <button type="button" id="resendSignup"
+    class="secondary">
+      Resend code
+    </button>
+
+  </form>
+
+  <!-- FORGOT PASSWORD -->
+
+  <form id="forgotForm" class="hidden">
+
+    <h3>Forgot password?</h3>
+
+    <label>Email
+      <input type="email" id="resetEmail" required>
+    </label>
+
+    <button type="submit">Send reset code</button>
+
+  </form>
+
+  <!-- RESET OTP -->
+
+  <form id="resetOtpForm" class="hidden">
+
+    <h3>Enter reset code</h3>
+
+    <label>6-digit code
+      <input id="resetCode"
+      inputmode="numeric"
+      pattern="[0-9]{6}"
+      maxlength="6" required>
+    </label>
+
+    <button type="submit">Verify code</button>
+
+    <button type="button" id="resendReset"
+    class="secondary">
+      Resend code
+    </button>
+
+  </form>
+
+  <!-- CHANGE PASSWORD -->
+
+  <form id="newPasswordForm" class="hidden">
+
+    <h3>New password</h3>
+
+    <label>New password
+      <input type="password" id="newPassword"
+      minlength="8"
+      autocomplete="new-password" required>
+    </label>
+
+    <button type="submit">Change password</button>
+
+  </form>
+
+</section>
+
+<!-- ARTIST APPLICATION -->
+
+<section id="applicationPage" class="card auth-card hidden">
+
+  <h2>Become a Creator</h2>
+
+  <p class="muted">
+    Your existing listener account will also be
+    your Creator account.
+  </p>
+
+  <form id="artistForm">
+
+    <label>Artist name
+      <input id="artistName"
+      placeholder="Dizzy Standard"
+      maxlength="100" required>
+    </label>
+
+    <label>Username
+      <input id="artistUsername"
+      placeholder="dizzystandard08"
+      maxlength="30"
+      pattern="[a-z0-9_]{3,30}"
+      required>
+      <small>
+        Only lowercase letters, numbers and underscore.
+        Example: @dizzystandard08
+      </small>
+    </label>
+
+    <label>Biography
+      <textarea id="artistBio" rows="4"></textarea>
+    </label>
+
+    <label>Country
+      <input id="artistCountry" placeholder="Nigeria">
+    </label>
+
+    <label>Music genre
+      <input id="artistGenre"
+      placeholder="Afrobeats, Hip-hop, Gospel">
+    </label>
+
+    <button type="submit">
+      Apply as an Artist
+    </button>
+
+  </form>
+
+</section>
+
+<!-- PENDING APPROVAL -->
+
+<section id="pendingPage" class="card auth-card hidden">
+
+  <span class="badge">Pending verification</span>
+
+  <h2 id="pendingName">Artist</h2>
+
+  <p id="pendingUsername" class="gold"></p>
+
+  <p>
+    Your artist application is waiting for admin approval.
+  </p>
+
+  <p class="muted">
+    You can continue listening to music while waiting.
+  </p>
+
+  <button id="refreshApproval">
+    Check approval status
+  </button>
+
+  <button class="secondary"
+  onclick="location.href='index.html'">
+    Back to listener website
+  </button>
+
+</section>
+
+<!-- REJECTED -->
+
+<section id="rejectedPage" class="card auth-card hidden">
+
+  <h2>Application not approved</h2>
+
+  <p id="rejectionReason"></p>
+
+  <button id="applyAgain">
+    Apply again
+  </button>
+
+</section>
+
+<!-- VERIFIED CREATOR DASHBOARD -->
+
+<div id="studioPage" class="hidden">
+
+  <div class="card">
+
+    <span class="badge" id="badge">
+      Starter Creator
+    </span>
+
+    <h1 id="welcomeArtist">Welcome, Artist</h1>
+
+    <p id="welcomeUsername" class="gold"></p>
+
+    <p class="muted">
+      Create. Release. Grow. Earn.
+    </p>
+
+  </div>
+
+  <nav class="tabs">
+
+    <button data-page="overview">Overview</button>
+
+    <button data-page="releases" class="secondary">
+      Releases
+    </button>
+
+    <button data-page="upload" class="secondary">
+      Upload
+    </button>
+
+    <button data-page="profile" class="secondary">
+      Profile
+    </button>
+
+    <button data-page="earn" class="secondary">
+      Monetization
+    </button>
+
+  </nav>
+
+  <!-- OVERVIEW -->
+
+  <section id="overview">
+
+    <div class="grid">
+
+      <div class="stat">
+        Streams
+        <b id="streams">0</b>
+      </div>
+
+      <div class="stat">
+        Likes
+        <b id="likes">0</b>
+      </div>
+
+      <div class="stat">
+        Followers
+        <b id="followers">0</b>
+      </div>
+
+      <div class="stat">
+        Releases
+        <b id="releaseCount">0</b>
+      </div>
+
+    </div>
+
+    <div class="card">
+
+      <h2>Streaming growth</h2>
+
+      <select id="period">
+        <option value="7">Last 7 days</option>
+        <option value="28">Last 28 days</option>
+        <option value="90">Last 90 days</option>
+      </select>
+
+      <canvas id="chart"></canvas>
+
+      <small>Daily streaming performance</small>
+
+    </div>
+
+    <div class="card">
+
+      <h2>Achievement journey</h2>
+
+      <div id="goals"></div>
+
+    </div>
+
+  </section>
+
+  <!-- RELEASES -->
+
+  <section id="releases" class="hidden">
+
+    <div class="card">
+
+      <h2>Your releases</h2>
+
+      <div id="releaseList">
+        No releases yet.
+      </div>
+      <div class="card" id="songCardSection" style="display:none">
+
+  <h2>Your Song Profile Card</h2>
+
+  <p class="muted">Your new release card is ready!</p>
+
+  <canvas id="songCardCanvas" width="1200" height="1200"></canvas>
+
+  <button type="button" id="downloadSongCard">
+    Download Song Card
+  </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- UPLOAD -->
+
+  <section id="upload" class="hidden">
+
+    <form id="releaseForm" class="card">
+
+      <h2>New release</h2>
+
+      <label>Song title
+        <input id="songTitle" required>
+      </label>
+
+      <label>Featured artists
+        <input id="featured"
+        placeholder="Artist 1, Artist 2">
+      </label>
+
+      <label>Release type
+        <select id="releaseType">
+          <option>Single</option>
+          <option>EP</option>
+          <option>Album</option>
+          <option>Remix</option>
+        </select>
+      </label>
+
+      <label>Genre
+        <input id="songGenre">
+      </label>
+
+      <label>Mood
+        <select id="mood">
+          <option>Inspirational</option>
+          <option>Happy</option>
+          <option>Sad</option>
+          <option>Emotional</option>
+          <option>Romantic</option>
+          <option>Energetic</option>
+          <option>Peaceful</option>
+          <option>Dark</option>
+          <option>Motivational</option>
+        </select>
+      </label>
+
+      <label>Language
+        <input id="language" value="English">
+      </label>
+
+      <label>Release date and time
+        <input type="datetime-local"
+        id="releaseDate" required>
+      </label>
+
+      <label>Song description
+        <textarea id="description" rows="4"></textarea>
+      </label>
+
+      <label>Behind the song
+        <textarea id="story" rows="4"></textarea>
+      </label>
+
+      <label>Message of the song
+        <input id="theme">
+      </label>
+
+      <h3>Song credits</h3>
+
+      <label>Producer
+        <input id="producer">
+      </label>
+
+      <label>Songwriter
+        <input id="songwriter">
+      </label>
+
+      <label>Composer
+        <input id="composer">
+      </label>
+
+      <label>Mixing engineer
+        <input id="mixing">
+      </label>
+
+      <label>Mastering engineer
+        <input id="mastering">
+      </label>
+
+      <label>ISRC (optional)
+        <input id="isrc">
+      </label>
+
+      <label>Copyright owner
+        <input id="copyrightOwner">
+      </label>
+
+      <label>
+        <input type="checkbox" id="explicit"
+        style="width:auto">
+        Contains explicit content
+      </label>
+
+      <label>
+        <input type="checkbox" id="instrumental"
+        style="width:auto">
+        Instrumental only
+      </label>
+
+      <label>
+        <input type="checkbox" id="coverSong"
+        style="width:auto">
+        Cover song
+      </label>
+
+      <label>Cover artwork
+        <input type="file" id="cover"
+        accept="image/jpeg,image/png" required>
+      </label>
+
+      <label>Audio
+        <input type="file" id="audio"
+        accept="audio/*" required>
+      </label>
+
+      <div class="row">
+
+        <button type="submit"
+        data-status="draft" class="secondary">
+          Save draft
+        </button>
+
+<button type="submit"
+data-status="pending"
+id="publishButton">
+  Submit for review
+</button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+  <!-- PROFILE -->
+
+  <section id="profile" class="hidden">
+
+    <div class="card">
+  <h2>DS Avatar</h2>
+
+  <p class="muted">
+    Your picture is automatically enhanced and branded.
+  </p>
+
+  <div style="max-width:300px;margin:auto">
+    <img id="avatarPreview"
+         alt="DS Artist Avatar"
+         style="width:100%;aspect-ratio:1/1;
+         object-fit:cover;border-radius:18px;
+         background:#151b29">
+
+  </div>
+
+  <label>Upload profile picture
+    <input type="file" id="avatarInput"
+           accept="image/jpeg,image/png,image/webp">
+  </label>
+
+  <p class="muted" id="avatarMessage"></p>
+    </div>
+
+    <form id="profileForm" class="card">
+
+      <h2>Artist profile</h2>
+
+      <label>Artist name
+        <input id="profileName" required>
+      </label>
+
+      <label>Username
+        <input id="profileUsername" disabled>
+      </label>
+
+      <label>Biography
+        <textarea id="profileBio" rows="5"></textarea>
+      </label>
+
+      <label>Country
+        <input id="profileCountry">
+      </label>
+
+      <label>Genre
+        <input id="profileGenre">
+      </label>
+
+      <button type="submit">Save profile</button>
+
+    </form>
+
+  </section>
+
+  <!-- MONETIZATION -->
+
+  <section id="earn" class="hidden">
+
+    <div class="card">
+
+      <h2>Creator monetization</h2>
+
+      <span class="badge">Gold required</span>
+
+      <p id="eligibility">
+        Complete Gold requirements.
+      </p>
+
+      <button id="applyMoney" disabled>
+        Apply for monetization
+      </button>
+
+      <p class="muted">
+        Eligibility does not guarantee earnings.
+        Applications require admin approval.
+      </p>
+
+    </div>
+
+    <div class="card">
+
+      <h2>Earnings history</h2>
+
+      <div id="earnings">No earnings recorded.</div>
+
+    </div>
+
+  </section>
+
+</div>
+
+</main>
+
+<script type="module">
+
+import {createClient} from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+/* REPLACE WITH YOUR EXISTING LISTENER
+   WEBSITE SUPABASE URL AND PUBLIC KEY */
+
+const SUPABASE_URL = 'https://xqbpefcmenelrkciqjps.supabase.co';
+
+const SUPABASE_KEY =
+'sb_publishable_PIDSnqe38T9y42IJiWXP3Q_rLcoSnbl';
+
+const $ = id => document.getElementById(id);
+
+let db;
+let user = null;
+let creator = null;
+  const OWNER_ID =
+'de8d0507-f5ad-4155-992a-82575580c711';
+
+function isOwner(){
+  return user && user.id === OWNER_ID;
+  }
+let signupEmail = '';
+let resetEmail = '';
+let currentStats = {
+  streams:0,
+  likes:0,
+  followers:0
+};
+
+const authForms = [
+  'loginForm',
+  'signupForm',
+  'signupOtpForm',
+  'forgotForm',
+  'resetOtpForm',
+  'newPasswordForm'
+];
+
+const pages = [
+  'authPage',
+  'applicationPage',
+  'pendingPage',
+  'rejectedPage',
+  'studioPage'
+];
+
+function show(id,value=true){
+  $(id).classList.toggle('hidden',!value);
+}
+
+function message(text){
+  $('message').textContent=text;
+  $('message').style.display=text?'block':'none';
+}
+
+function authTab(form){
+
+  authForms.forEach(id=>show(id,false));
+
+  show(form);
+
+  $('loginTab').classList.toggle(
+    'active',form==='loginForm'
+  );
+
+  $('signupTab').classList.toggle(
+    'active',form==='signupForm'
+  );
+}
+
+function page(id){
+
+  pages.forEach(name=>show(name,false));
+
+  show(id);
+
+  show('logout',Boolean(user));
+}
+
+function studioTab(id){
+
+  document.querySelectorAll(
+    '#studioPage > section'
+  ).forEach(section=>{
+    section.classList.add('hidden');
+  });
+
+  show(id);
+
+  document.querySelectorAll('[data-page]')
+  .forEach(button=>{
+    button.classList.toggle(
+      'active',button.dataset.page===id
+    );
+  });
+}
+
+function check(result){
+
+  if(result.error)throw result.error;
+
+  return result.data;
+}
+
+async function run(callback){
+
+  try{
+    message('');
+    await callback();
+  }catch(error){
+    message('Error: '+error.message);
+  }
+}
+
+function validPassword(password){
+
+  return password.length>=8;
+}
+
+/* ALWAYS SHOW LOGIN FIRST */
+
+page('authPage');
+authTab('loginForm');
+
+$('loginTab').onclick=()=>{
+  authTab('loginForm');
+};
+
+$('signupTab').onclick=()=>{
+  authTab('signupForm');
+};
+
+$('forgotTab').onclick=()=>{
+  authTab('forgotForm');
+};
+
+document.querySelectorAll('[data-page]')
+.forEach(button=>{
+  button.onclick=()=>studioTab(button.dataset.page);
+});
+
+/* CHECK CONFIGURATION */
+
+if(
+  SUPABASE_URL.includes('YOUR_PROJECT')
+  ||
+  SUPABASE_KEY.includes('YOUR_')
+){
+
+  message(
+    'Add the same Supabase URL and public key from your listener website.'
+  );
+
+}else{
+
+  db=createClient(SUPABASE_URL,SUPABASE_KEY);
+
+  const session=await db.auth.getSession();
+
+  user=session.data.session?.user||null;
+
+  if(user){
+
+    $('sessionNotice').textContent=
+    'Your existing account session was found. Press Login to continue.';
+
+    $('loginEmail').value=user.email||'';
+
+  }
+
+}
+
+/* LOGIN */
+
+$('loginForm').onsubmit=e=>{
+
+  e.preventDefault();
+
+  run(async()=>{
+
+    if(!db)throw Error('Connect Supabase first.');
+
+    const email=$('loginEmail').value.trim();
+    const password=$('loginPassword').value;
+
+    const data=check(
+      await db.auth.signInWithPassword({
+        email,
+        password
+      })
+    );
+
+    user=data.user;
+
+    await openCreator();
+
+  });
+};
+
+/* CREATE ACCOUNT */
+
+$('signupForm').onsubmit=e=>{
+
+  e.preventDefault();
+
+  run(async()=>{
+
+    if(!db)throw Error('Connect Supabase first.');
+
+    const password=$('signupPassword').value;
+
+    if(!validPassword(password)){
+      throw Error('Password must have at least 8 characters.');
+    }
+
+    signupEmail=$('signupEmail').value.trim();
+
+    check(await db.auth.signUp({
+
+      email:signupEmail,
+
+      password,
+
+      options:{
+        data:{
+          full_name:$('signupName').value.trim()
+        }
+      }
+
+    }));
+
+    authTab('signupOtpForm');
+
+    message('Check your email for your verification code.');
+
+  });
+};
+
+/* VERIFY SIGNUP */
+
+$('signupOtpForm').onsubmit=e=>{
+
+  e.preventDefault();
+
+  run(async()=>{
+
+    const data=check(await db.auth.verifyOtp({
+
+      email:signupEmail,
+
+      token:$('signupCode').value.trim(),
+
+      type:'signup'
+
+    }));
+
+    user=data.user;
+
+    await openCreator();
+
+  });
+};
+
+$('resendSignup').onclick=()=>run(async()=>{
+
+  check(await db.auth.resend({
+
+    type:'signup',
+
+    email:signupEmail
+
+  }));
+
+  message('A new verification code was requested.');
+
+});
+
+/* FORGOT PASSWORD */
+
+$('forgotForm').onsubmit=e=>{
+
+  e.preventDefault();
+
+  run(async()=>{
+
+    resetEmail=$('resetEmail').value.trim();
+
+    check(await db.auth.resetPasswordForEmail(resetEmail));
+
+    authTab('resetOtpForm');
+
+    message('Check your email for your reset code.');
+
+  });
+};
+
+/* VERIFY RESET CODE */
+
+$('resetOtpForm').onsubmit=e=>{
+
+  e.preventDefault();
+
+  run(async()=>{
+
+    const data=check(await db.auth.verifyOtp({
+
+      email:resetEmail,
+
+      token:$('resetCode').value.trim(),
+
+      type:'recovery'
+
+    }));
+
+    user=data.user;
+
+    authTab('newPasswordForm');
+
+    message('Code verified. Enter your new password.');
+
+  });
+};
+
+$('resendReset').onclick=()=>run(async()=>{
+
+  check(await db.auth.resetPasswordForEmail(resetEmail));
+
+  message('A new reset code was requested.');
+
+});
+
+/* CHANGE PASSWORD */
+
+$('newPasswordForm').onsubmit=e=>{
+
+  e.preventDefault();
+
+  run(async()=>{
+
+    const password=$('newPassword').value;
+
+    if(!validPassword(password)){
+      throw Error('Password must have at least 8 characters.');
+    }
+
+    check(await db.auth.updateUser({password}));
+
+    await db.auth.signOut();
+
+    user=null;
+
+    $('loginPassword').value='';
+
+    authTab('loginForm');
+
+    message('Password changed. Login with your new password.');
+
+  });
+};
+
+/* OPEN CREATOR ACCOUNT */
+
+async function openCreator(){
+
+  creator=check(
+
+    await db.from('ds_creator_profiles')
+
+    .select('*')
+
+    .eq('user_id',user.id)
+
+    .maybeSingle()
+
+  );
+
+  if(!creator){
+
+    page('applicationPage');
+
+    return;
+
+  }
+
+  if(creator.status==='pending'){
+
+    $('pendingName').textContent=creator.artist_name;
+
+    $('pendingUsername').textContent='@'+creator.username;
+
+    page('pendingPage');
+
+    return;
+
+  }
+
+  if(creator.status==='rejected'){
+
+    $('rejectionReason').textContent=
+
+    creator.rejection_reason||
+
+    'Please review your application and try again.';
+
+    page('rejectedPage');
+
+    return;
+
+  }
+
+  if(creator.status==='approved'){
+
+    await loadStudio();
+
+    return;
+
+  }
+
+  throw Error('Unknown creator account status.');
+
+}
+
+/* ARTIST APPLICATION */
+
+$('artistForm').onsubmit=e=>{
+
+  e.preventDefault();
+
+  run(async()=>{
+
+    const username=
+
+    $('artistUsername').value.trim().toLowerCase();
+
+    if(!/^[a-z0-9_]{3,30}$/.test(username)){
+
+      throw Error(
+        'Username must be 3–30 characters using lowercase letters, numbers or underscore.'
+      );
+
+    }
+
+    const existing=check(
+
+      await db.from('ds_creator_profiles')
+
+      .select('username')
+
+      .eq('username',username)
+
+      .maybeSingle()
+
+    );
+
+    if(existing){
+
+      throw Error('This username is already taken.');
+
+    }
+
+    const values={
+
+      artist_name:$('artistName').value.trim(),
+
+      username,
+
+      bio:$('artistBio').value.trim(),
+
+      country:$('artistCountry').value.trim(),
+
+      genres:$('artistGenre').value.trim()
+
+    };
+
+    if(creator){
+
+      check(
+
+        await db.from('ds_creator_profiles')
+
+        .update({
+
+          ...values,
+
+          status:'pending',
+
+          rejection_reason:null
+
+        })
+
+        .eq('user_id',user.id)
+
+      );
+
+    }else{
+
+      check(
+
+        await db.from('ds_creator_profiles')
+
+        .insert({
+
+          ...values,
+
+          user_id:user.id,
+
+          status:'pending'
+
+        })
+
+      );
+
+    }
+
+    await openCreator();
+
+  });
+};
+
+$('refreshApproval').onclick=()=>run(openCreator);
+
+$('applyAgain').onclick=()=>{
+
+  $('artistName').value=creator.artist_name||'';
+
+  $('artistUsername').value=creator.username||'';
+
+  $('artistBio').value=creator.bio||'';
+
+  $('artistCountry').value=creator.country||'';
+
+  $('artistGenre').value=creator.genres||'';
+
+  page('applicationPage');
+
+};
+
+/* SIGN OUT */
+
+$('logout').onclick=()=>run(async()=>{
+
+  check(await db.auth.signOut());
+
+  user=null;
+  creator=null;
+
+  $('loginPassword').value='';
+
+  $('sessionNotice').textContent='';
+
+  page('authPage');
+
+  authTab('loginForm');
+
+  message('Signed out.');
+
+});
+
+/* VERIFIED DASHBOARD */
+
+async function loadStudio(){
+
+  page('studioPage');
+  if(isOwner()){
+  $('publishButton').textContent='Publish directly';
+  }
+
+  studioTab('overview');
+
+  $('welcomeArtist').textContent=
+
+  'Welcome, '+creator.artist_name;
+
+  $('welcomeUsername').textContent=
+
+  '@'+creator.username;
+
+  $('profileName').value=creator.artist_name||'';
+
+  if(creator.avatar_url){
+
+  $('avatarPreview').src=
+    creator.avatar_url;
+
+}else{
+
+  $('avatarPreview').removeAttribute('src');
+
+  }
+
+  $('profileUsername').value=creator.username||'';
+
+  $('profileBio').value=creator.bio||'';
+
+  $('profileCountry').value=creator.country||'';
+
+  $('profileGenre').value=creator.genres||'';
+
+  await Promise.all([
+
+    loadReleases(),
+
+    loadAnalytics(),
+
+    loadEarnings()
+
+  ]);
+
+  message('Creator Studio ready.');
+
+}
+
+/* LOAD RELEASES */
+
+async function loadReleases(){
+
+  const existingSongs = check(
+    await db.from('songs')
+    .select('id,title,artist,cover_path,created_at')
+    .eq('artist_user_id',user.id)
+    .order('created_at',{ascending:false})
+  )||[];
+
+  const newReleases = check(
+    await db.from('ds_creator_releases')
+    .select('*')
+    .eq('artist_id',user.id)
+    .order('created_at',{ascending:false})
+  )||[];
+
+  const total = existingSongs.length + newReleases.length;
+
+  $('releaseCount').textContent = total;
+
+  $('releaseList').replaceChildren();
+
+  if(!total){
+    $('releaseList').textContent='No releases yet.';
+    return;
+  }
+
+  existingSongs.forEach(song=>{
+
+    const item=document.createElement('div');
+
+    item.className='release';
+
+    const title=document.createElement('b');
+    title.textContent=song.title;
+
+    const artist=document.createElement('p');
+    artist.textContent=song.artist;
+
+    const status=document.createElement('small');
+    status.style.color='#38db92';
+    status.textContent='● Published';
+
+    item.append(title,artist,status);
+
+    $('releaseList').append(item);
+
+  });
+
+  newReleases.forEach(row=>{
+
+    const item=document.createElement('div');
+
+    item.className='release';
+
+    const title=document.createElement('b');
+    title.textContent=row.title;
+
+    const info=document.createElement('p');
+    info.textContent=row.status;
+
+    item.append(title,info);
+
+    $('releaseList').append(item);
+
+  });
+
+  }
+  /* AUTOMATIC SONG PROFILE CARD */
+
+async function generateSongCard(cover,title,artist,date){
+
+  const canvas=$('songCardCanvas');
+  const ctx=canvas.getContext('2d');
+
+  const image=new Image();
+
+  image.src=URL.createObjectURL(cover);
+
+  await new Promise((resolve,reject)=>{
+    image.onload=resolve;
+    image.onerror=reject;
+  });
+
+  const w=1200;
+  const h=1200;
+
+  const gradient=ctx.createLinearGradient(0,0,w,h);
+
+  gradient.addColorStop(0,'#090b12');
+  gradient.addColorStop(1,'#252039');
+
+  ctx.fillStyle=gradient;
+  ctx.fillRect(0,0,w,h);
+
+  ctx.drawImage(image,100,80,1000,750);
+
+  ctx.fillStyle='#f5c451';
+  ctx.font='bold 65px Arial';
+  ctx.fillText('DIZZY STANDARD',100,930);
+
+  ctx.fillStyle='#ffffff';
+  ctx.font='bold 55px Arial';
+  ctx.fillText(title.substring(0,30),100,1010);
+
+  ctx.font='35px Arial';
+  ctx.fillStyle='#c5c5c5';
+  ctx.fillText(artist.substring(0,35),100,1070);
+
+  ctx.font='28px Arial';
+  ctx.fillText('RELEASED: '+date,100,1130);
+
+  ctx.fillStyle='#f5c451';
+  ctx.font='bold 45px Arial';
+  ctx.fillText('DS',1030,1140);
+
+  $('songCardSection').style.display='block';
+
+  URL.revokeObjectURL(image.src);
+}
+
+$('downloadSongCard').onclick=()=>{
+
+  const link=document.createElement('a');
+
+  link.download='Dizzy-Standard-Song-Card.png';
+
+  link.href=$('songCardCanvas').toDataURL('image/png');
+
+  link.click();
+
+};
+
+/* UPLOAD RELEASE */
+
+$('releaseForm').onsubmit=e=>{
+
+  e.preventDefault();
+
+  const status=e.submitter?.dataset.status||'draft';
+
+  run(async()=>{
+
+    const cover=$('cover').files[0];
+
+    const audio=$('audio').files[0];
+
+    if(!cover||!audio){
+
+      throw Error('Choose artwork and audio.');
+
+    }
+
+    message('Uploading. Please wait...');
+
+    const id=crypto.randomUUID();
+
+    const coverExt=
+
+    cover.name.split('.').pop().toLowerCase();
+
+    const audioExt=
+
+    audio.name.split('.').pop().toLowerCase();
+
+    const coverPath=
+
+    `${user.id}/${id}.${coverExt}`;
+
+    const audioPath=
+
+    `${user.id}/${id}.${audioExt}`;
+
+    check(
+
+      await db.storage.from('ds-covers')
+
+      .upload(coverPath,cover)
+
+    );
+
+    check(
+
+      await db.storage.from('ds-audio')
+
+      .upload(audioPath,audio)
+
+    );
+
+    check(
+
+      await db.from('ds_creator_releases')
+
+      .insert({
+
+        artist_id:user.id,
+
+        title:$('songTitle').value.trim(),
+
+        featured:$('featured').value.split(',')
+          .map(name=>name.trim())
+          .filter(Boolean),
+
+        release_type:$('releaseType').value,
+
+        genre:$('songGenre').value,
+
+        mood:$('mood').value,
+
+        language:$('language').value,
+
+        release_at:new Date(
+          $('releaseDate').value
+        ).toISOString(),
+
+        description:$('description').value,
+
+        story:$('story').value,
+
+        theme:$('theme').value,
+
+        producer:$('producer').value,
+
+        songwriter:$('songwriter').value,
+
+        composer:$('composer').value,
+
+        mixing:$('mixing').value,
+
+        mastering:$('mastering').value,
+
+        isrc:$('isrc').value,
+
+        copyright_owner:$('copyrightOwner').value,
+
+        explicit:$('explicit').checked,
+
+        instrumental:$('instrumental').checked,
+
+        cover_song:$('coverSong').checked,
+
+        cover_path:coverPath,
+
+        audio_path:audioPath,
+
+        status
+
+      })
+
+    );
+
+  const uploadedTitle=$('songTitle').value.trim();
+
+const uploadedDate=$('releaseDate').value;
+
+await generateSongCard(
+  cover,
+  uploadedTitle,
+  creator.artist_name,
+  uploadedDate
+);
+
+$('releaseForm').reset();
+
+await loadReleases();
+
+studioTab('releases');
+
+    message(
+
+      status==='draft'
+
+      ?'Draft saved.'
+
+      :'Release submitted for review.'
+
+    );
+
+  });
+
+};
+  /* DS AUTOMATIC AVATAR SYSTEM */
+
+async function createDSAvatar(file){
+
+  if(!file.type.startsWith('image/')){
+    throw Error('Please select an image.');
+  }
+
+  if(file.size>10*1024*1024){
+    throw Error('Image must be smaller than 10MB.');
+  }
+
+  const image=new Image();
+
+  const objectURL=URL.createObjectURL(file);
+
+  try{
+
+    await new Promise((resolve,reject)=>{
+      image.onload=resolve;
+      image.onerror=reject;
+      image.src=objectURL;
+    });
+
+    const size=1024;
+
+    const canvas=document.createElement('canvas');
+
+    canvas.width=size;
+    canvas.height=size;
+
+    const ctx=canvas.getContext('2d');
+
+    // Automatic 1:1 centre crop
+    const cropSize=Math.min(image.width,image.height);
+
+    const sx=(image.width-cropSize)/2;
+    const sy=(image.height-cropSize)/2;
+
+    // Automatic visual enhancement
+    ctx.filter='brightness(1.08) contrast(1.12) saturate(1.12)';
+
+    ctx.drawImage(
+      image,
+      sx,sy,cropSize,cropSize,
+      0,0,size,size
+    );
+
+    ctx.filter='none';
+
+    // Bottom watermark background
+    const gradient=ctx.createLinearGradient(
+      0,760,0,1024
+    );
+
+    gradient.addColorStop(0,'rgba(0,0,0,0)');
+    gradient.addColorStop(1,'rgba(0,0,0,0.85)');
+
+    ctx.fillStyle=gradient;
+    ctx.fillRect(0,760,size,264);
+
+    // DS watermark
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+
+    ctx.shadowColor='#000000';
+    ctx.shadowBlur=15;
+
+    ctx.font='bold 105px Georgia';
+
+    ctx.fillStyle='#f5c451';
+
+    ctx.fillText('DS',512,930);
+
+    ctx.shadowBlur=0;
+
+    return await new Promise(resolve=>{
+      canvas.toBlob(blob=>{
+        resolve(blob);
+      },'image/png');
+    });
+
+  }finally{
+
+    URL.revokeObjectURL(objectURL);
+
+  }
+
+}
+
+$('avatarInput').onchange=()=>run(async()=>{
+
+  const file=$('avatarInput').files[0];
+
+  if(!file)return;
+
+  $('avatarMessage').textContent=
+  'Enhancing your picture...';
+
+  const blob=await createDSAvatar(file);
+
+  if(!blob){
+    throw Error('Could not process this picture.');
+  }
+
+  const path=
+  `${user.id}/${crypto.randomUUID()}.png`;
+
+  const upload=check(
+
+    await db.storage
+    .from('ds-avatars')
+    .upload(path,blob,{
+      contentType:'image/png'
+    })
+
+  );
+
+  const publicURL=db.storage
+    .from('ds-avatars')
+    .getPublicUrl(upload.path)
+    .data.publicUrl;
+
+  creator=check(
+
+    await db.from('ds_creator_profiles')
+    .update({
+      avatar_url:publicURL
+    })
+    .eq('user_id',user.id)
+    .select()
+    .single()
+
+  );
+
+  $('avatarPreview').src=publicURL;
+
+  $('avatarMessage').textContent=
+  'Your new DS Avatar is ready!';
+
+});
+
+/* SAVE PROFILE */
+
+$('profileForm').onsubmit=e=>{
+
+  e.preventDefault();
+
+  run(async()=>{
+
+    creator=check(
+
+      await db.from('ds_creator_profiles')
+
+      .update({
+
+        artist_name:$('profileName').value.trim(),
+
+        bio:$('profileBio').value,
+
+        country:$('profileCountry').value,
+
+        genres:$('profileGenre').value
+
+      })
+
+      .eq('user_id',user.id)
+
+      .select()
+
+      .single()
+
+    );
+
+    $('welcomeArtist').textContent=
+
+    'Welcome, '+creator.artist_name;
+
+    message('Profile saved.');
+
+  });
+
+};
+
+/* ANALYTICS */
+
+async function loadAnalytics(){
+
+  const stats=check(
+
+    await db.from('ds_creator_stats')
+
+    .select('*')
+
+    .eq('artist_id',user.id)
+
+    .maybeSingle()
+
+  );
+
+  currentStats=stats||{
+
+    streams:0,
+
+    likes:0,
+
+    followers:0
+
+  };
+
+  const s=currentStats;
+
+  $('streams').textContent=s.streams||0;
+
+  $('likes').textContent=s.likes||0;
+
+  $('followers').textContent=s.followers||0;
+
+  const gold=
+
+isOwner() || (
+
+s.streams>=5000&&
+
+s.likes>=100&&
+
+s.followers>=200
+
+);
+  const bronze=
+
+  s.streams>=1000&&
+
+  s.likes>=50&&
+
+  s.followers>=100;
+
+$('badge').textContent=
+
+isOwner()?'OWNER • ADMIN • VERIFIED':
+
+gold?'🏆 Gold Creator':
+
+bronze?'🥉 Bronze Creator':
+
+'Starter Creator';
+
+  $('eligibility').textContent=
+
+isOwner()
+?'Owner monetization access enabled. No review required.'
+:gold
+?'Eligible to apply.'
+:'Complete all Gold requirements.';
+
+  $('applyMoney').disabled=!gold;
+
+if(isOwner()){
+  $('applyMoney').textContent='Owner monetization enabled';
+  $('applyMoney').disabled=true;
+  }
+
+  const goals=gold?[]:bronze?[
+
+    ['Streams',s.streams,5000],
+
+    ['Likes',s.likes,100],
+
+    ['Followers',s.followers,200]
+
+  ]:[
+
+    ['Streams',s.streams,1000],
+
+    ['Likes',s.likes,50],
+
+    ['Followers',s.followers,100]
+
+  ];
+
+  $('goals').replaceChildren();
+
+  if(gold){
+
+    $('goals').textContent='Gold achieved!';
+
+  }else{
+
+    goals.forEach(([name,value,target])=>{
+
+      const p=document.createElement('p');
+
+      p.textContent=`${name}: ${value}/${target}`;
+
+      const progress=document.createElement('progress');
+
+      progress.max=target;
+
+      progress.value=value;
+
+      $('goals').append(p,progress);
+
+    });
+
+  }
+
+  await loadChart();
+
+}
+
+async function loadChart(){
+
+  const days=Number($('period').value);
+
+  const start=new Date();
+
+  start.setDate(start.getDate()-days+1);
+
+  const rows=check(
+
+    await db.from('ds_creator_daily')
+
+    .select('*')
+
+    .eq('artist_id',user.id)
+
+    .gte('day',start.toISOString().slice(0,10))
+
+    .order('day')
+
+  )||[];
+
+  const map=new Map(
+
+    rows.map(row=>[row.day,row.streams])
+
+  );
+
+  const values=Array.from({length:days},(_,i)=>{
+
+    const date=new Date();
+
+    date.setDate(date.getDate()-(days-1-i));
+
+    return map.get(date.toISOString().slice(0,10))||0;
+
+  });
+
+  const canvas=$('chart');
+
+  const ratio=window.devicePixelRatio||1;
+
+  canvas.width=canvas.clientWidth*ratio;
+
+  canvas.height=220*ratio;
+
+  const ctx=canvas.getContext('2d');
+
+  const width=canvas.width;
+
+  const height=canvas.height;
+
+  const pad=20*ratio;
+
+  const max=Math.max(1,...values);
+
+  ctx.strokeStyle='#263147';
+
+  for(let i=0;i<5;i++){
+
+    const y=pad+i*(height-pad*2)/4;
+
+    ctx.beginPath();
+
+    ctx.moveTo(pad,y);
+
+    ctx.lineTo(width-pad,y);
+
+    ctx.stroke();
+
+  }
+
+  ctx.strokeStyle='#38db92';
+
+  ctx.lineWidth=2*ratio;
+
+  ctx.beginPath();
+
+  values.forEach((value,index)=>{
+
+    const x=pad+
+
+    index*(width-pad*2)/Math.max(1,days-1);
+
+    const y=height-pad-
+
+    value/max*(height-pad*2);
+
+    if(index===0)ctx.moveTo(x,y);
+
+    else ctx.lineTo(x,y);
+
+  });
+
+  ctx.stroke();
+
+}
+
+$('period').onchange=()=>run(loadChart);
+
+/* EARNINGS */
+
+async function loadEarnings(){
+
+  const rows=check(
+
+    await db.from('ds_creator_earnings')
+
+    .select('*')
+
+    .eq('artist_id',user.id)
+
+    .order('created_at',{ascending:false})
+
+  )||[];
+
+  $('earnings').replaceChildren();
+
+  if(!rows.length){
+
+    $('earnings').textContent='No earnings recorded.';
+
+    return;
+
+  }
+
+  rows.forEach(row=>{
+
+    const p=document.createElement('p');
+
+    p.textContent=
+
+    `${row.currency} ${row.amount} — ${row.status}`;
+
+    $('earnings').append(p);
+
+  });
+
+}
+
+$('applyMoney').onclick=()=>run(async()=>{
+
+  check(
+
+    await db.from('ds_creator_applications')
+
+    .insert({
+
+      artist_id:user.id
+
+    })
+
+  );
+
+  message('Monetization application submitted.');
+
+});
+
+</script>
+
+</body>
+</html>
